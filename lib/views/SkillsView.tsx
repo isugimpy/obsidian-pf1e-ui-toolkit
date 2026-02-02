@@ -5,7 +5,7 @@ import { MarkdownPostProcessorContext } from "obsidian";
 import * as AbilityService from "lib/domains/abilities";
 import * as SkillsService from "lib/domains/skills";
 import { AbilityBlock, AbilityScores } from "lib/types";
-import { useFileContext } from "./filecontext";
+//import { useFileContext } from "./filecontext";
 
 export class SkillsView extends BaseView {
   public codeblock = "skills";
@@ -35,10 +35,16 @@ export class SkillsView extends BaseView {
 
     const data: SkillItem[] = [];
 
-    const fc = useFileContext(this.app, ctx);
-    const frontmatter = fc.frontmatter();
+    //const fc = useFileContext(this.app, ctx);
+    //const frontmatter = fc.frontmatter();
 
     for (const skill of SkillsService.Skills) {
+      const classSkill =
+        skillsBlock.class_skills.find((x) => {
+          return x.toLowerCase() === skill.label.toLowerCase();
+      }) !== undefined;
+
+      /*
       const isHalfProficient =
         skillsBlock.half_proficiencies.find((x) => {
           return x.toLowerCase() === skill.label.toLowerCase();
@@ -53,10 +59,35 @@ export class SkillsView extends BaseView {
         skillsBlock.expertise.find((x) => {
           return x.toLowerCase() === skill.label.toLowerCase();
         }) !== undefined;
+      */
 
-      const skillAbility = abilityBlock.abilities[skill.ability as keyof AbilityBlock["abilities"]];
+      const skillData =
+        skillsBlock.data.find((x) => x.skill.toLowerCase() === skill.label.toLowerCase());
+
+      let skillAbility = abilityBlock.abilities[skill.ability as keyof AbilityBlock["abilities"]];
+      if (skillData !== undefined) {
+        if (skillData['alt_ability'] !== undefined) {
+          skillAbility = skillData['alt_ability'];
+        }
+      }
       if (!skillAbility) {
         throw new Error(`Skill ${skill.ability} not found in Skills list`);
+      }
+
+      let ranks = 0;
+      if (skillData !== undefined) {
+        if (skillData['ranks'] !== undefined) {
+          ranks = skillData['ranks'];
+        }
+      }
+
+      let misc = 0;
+      if (skillData !== undefined) {
+        if (skillData['misc'] !== undefined) {
+          for (misc_bonus in skillData['misc']) {
+            misc += misc_bonus;
+          }
+        }
       }
 
       const totalAbilityScore = AbilityService.getTotalScore(
@@ -66,19 +97,30 @@ export class SkillsView extends BaseView {
       );
 
       let skillCheckValue = AbilityService.calculateModifier(totalAbilityScore);
-      if (isExpert) {
-        skillCheckValue += frontmatter.proficiency_bonus * 2;
-      } else if (isProficient) {
-        skillCheckValue += frontmatter.proficiency_bonus;
-      } else if (isHalfProficient) {
-        skillCheckValue += Math.floor(frontmatter.proficiency_bonus / 2);
-      }
+      //if (isExpert) {
+      //  skillCheckValue += frontmatter.proficiency_bonus * 2;
+      //} else if (isProficient) {
+      //  skillCheckValue += frontmatter.proficiency_bonus;
+      //} else if (isHalfProficient) {
+      //  skillCheckValue += Math.floor(frontmatter.proficiency_bonus / 2);
+      //}
 
-      for (const bonus of skillsBlock.bonuses) {
-        if (bonus.target.toLowerCase() === skill.label.toLowerCase()) {
-          skillCheckValue += bonus.value;
+      //for (const bonus of skillsBlock.bonuses) {
+      //  if (bonus.target.toLowerCase() === skill.label.toLowerCase()) {
+      //    skillCheckValue += bonus.value;
+      //  }
+      //}
+      if (ranks > 0) {
+        if (classSkill) {
+          skillCheckValue += 3
         }
       }
+      skillCheckValue += ranks
+      skillCheckValue += misc
+      if (skill.armor_check_penalty) {
+        skillCheckValue -= skillsBlock.armor_check_penalty
+      }
+
 
       const abbreviation = skill.ability.substring(0, 3).toUpperCase();
 
@@ -86,9 +128,8 @@ export class SkillsView extends BaseView {
         label: skill.label,
         ability: abbreviation,
         modifier: skillCheckValue,
-        isProficient: isProficient,
-        isExpert: isExpert,
-        isHalfProficient: isHalfProficient,
+        untrained: skill.untrained,
+        ranks: ranks,
       });
     }
 

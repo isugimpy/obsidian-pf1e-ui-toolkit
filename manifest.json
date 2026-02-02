@@ -1,9 +1,9 @@
 {
-  "id": "dnd-ui-toolkit",
-  "name": "Dnd UI Toolkit",
-  "version": "0.17.0",
+  "id": "pf1e-ui-toolkit",
+  "name": "PF1e UI Toolkit",
+  "version": "0.1.0",
   "minAppVersion": "0.15.0",
-  "description": "Modern UI elements for running and palying Dungeons and Dragons",
+  "description": "Modern UI elements for running and playing Pathfinder 1st Edition",
   "author": "hay-kot",
   "authorUrl": "https://hay-kot.dev/",
   "fundingUrl": "https://github.com/sponsors/hay-kot",

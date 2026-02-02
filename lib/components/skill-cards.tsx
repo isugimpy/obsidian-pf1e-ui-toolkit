@@ -5,9 +5,8 @@ export type SkillGridProps = {
 };
 
 export type SkillItem = {
-  isProficient?: boolean;
-  isExpert?: boolean;
-  isHalfProficient?: boolean;
+  untrained?: boolean;
+  ranks: number;
   ability: string;
   label: string;
   modifier: number;
@@ -26,15 +25,15 @@ export function SkillGrid(props: SkillGridProps) {
 function SkillItem({ item }: { item: SkillItem }) {
   const getSkillCardClasses = () => {
     const classes = ["skill-card"];
-    if (item.isExpert) {
-      classes.push("expert");
-    } else if (item.isProficient) {
-      classes.push("proficient");
-    } else if (item.isHalfProficient) {
-      classes.push("half-proficient");
-    }
     return classes.join(" ");
   };
+
+  let skillsValue = AbilityService.formatModifier(item.modifier)
+  if (item.ranks === 0) {
+    if (item.untrained === true) {
+      skillsValue = `-`
+    }
+  }
 
   return (
     <div className={getSkillCardClasses()}>
@@ -45,7 +44,7 @@ function SkillItem({ item }: { item: SkillItem }) {
         <p className="skill-name">{item.label}</p>
       </div>
       <div className="skills-values-container">
-        <p className="skill-value">{AbilityService.formatModifier(item.modifier)}</p>
+        <p className="skill-value">{skillsValue}</p>
       </div>
     </div>
   );
